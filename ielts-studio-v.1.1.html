@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Warm-Up Studio v1.1</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --surface: #ffffff;
+      --surface-alt: #ebe6db;
+      --primary: #1f4e3d;
+      --primary-hover: #163a2d;
+      --accent: #c97a2b;
+      --text: #1f2421;
+      --muted: #5c6660;
+      --border: #d6cfc2;
+      --ok: #2e7d32;
+      --ok-bg: #e8f5e9;
+      --err: #c62828;
+      --err-bg: #fdecea;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.3px; }
+    header .sub { font-size: 0.8rem; opacity: 0.85; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { opacity: 0.9; }
+    .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-header {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border-color: rgba(255,255,255,0.28);
+      font-size: 0.76rem;
+      padding: 0.35rem 0.65rem;
+    }
+    .btn-header:hover { background: rgba(255,255,255,0.24); }
+    .container { max-width: 960px; margin: 1.15rem auto; padding: 0 1rem 3rem; }
+    .sync-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.6rem 0.85rem;
+      margin-bottom: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+    }
+    .sync-bar input {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.35rem 0.6rem;
+      font-size: 0.8rem;
+    }
+    .stats-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.9rem; }
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.28rem 0.8rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .stat-pill strong { color: var(--primary); }
+    .tabs { display: flex; gap: 0.4rem; overflow-x: auto; margin-bottom: 1rem; padding-bottom: 0.25rem; }
+    .tab-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem;
+      margin-bottom: 1rem;
+    }
+    .card h2 { margin: 0 0 0.35rem; font-size: 1.05rem; color: var(--primary); }
+    .hint { font-size: 0.83rem; color: var(--muted); margin: 0 0 0.75rem; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    textarea, input[type="text"], input[type="url"], select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; margin-top: 0.65rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.65rem; }
+    .vocab-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      margin-top: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .vocab-item strong { color: var(--primary); }
+    .timer-box {
+      font-size: 1.45rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.3rem 0.85rem;
+      display: inline-block;
+    }
+    .prompt-box {
+      background: var(--bg);
+      border-left: 4px solid var(--accent);
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+      font-weight: 500;
+      margin: 0.65rem 0;
+    }
+    .rule-box {
+      background: #f3f7f4;
+      border: 1px solid #c8dacd;
+      border-radius: 8px;
+      padding: 0.75rem 0.95rem;
+      margin: 0.65rem 0;
+      font-size: 0.88rem;
+    }
+    .quiz-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      margin-top: 0.65rem;
+    }
+    .quiz-item.ok { background: var(--ok-bg); border-color: #a5d6a7; }
+    .quiz-item.err { background: var(--err-bg); border-color: #ef9a9a; }
+    .q-feedback { font-size: 0.82rem; margin-top: 0.35rem; font-weight: 600; }
+    .diff-ok { color: var(--ok); font-weight: 600; }
+    .diff-miss { color: var(--err); text-decoration: line-through; background: var(--err-bg); padding: 0 3px; border-radius: 3px; }
+    .phrase-box {
+      display: none;
+      margin-top: 0.7rem;
+      background: #f9f7f2;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 0.7rem;
+      font-size: 0.85rem;
+    }
+    .phrase-box.show { display: block; }
+    .toast {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+    audio { width: 100%; margin-top: 0.65rem; }
+    .hidden { display: none; }
+    .badge {
+      display: inline-block;
+      background: var(--surface-alt);
+      border-radius: 6px;
+      padding: 0.12rem 0.45rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>IELTS Warm-Up Studio v1.1</h1>
+    <div class="sub">Mesin Latihan Offline &bull; Murphy Pack &amp; Cloud Sync</div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-header" onclick="toggleSyncBar()">Cloud Sync</button>
+    <button class="btn btn-header" onclick="exportData()">Export Backup</button>
+    <button class="btn btn-header" onclick="document.getElementById('importBackup').click()">Import Backup</button>
+    <button class="btn btn-header" onclick="document.getElementById('importBank').click()">Import JSON Pack</button>
+    <input type="file" id="importBackup" class="hidden" accept=".json" onchange="importData(event, 'backup')" />
+    <input type="file" id="importBank" class="hidden" accept=".json" onchange="importData(event, 'bank')" />
+  </div>
+</header>
+
+<div class="container">
+  <!-- CLOUD SYNC BAR (GOOGLE SHEETS APPS SCRIPT) -->
+  <div id="syncBar" class="sync-bar hidden">
+    <strong>Sync URL:</strong>
+    <input type="url" id="syncUrlInput" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveSyncUrl()" />
+    <button class="btn btn-primary" style="padding:0.35rem 0.7rem;" onclick="cloudPush()">Push (Simpan)</button>
+    <button class="btn btn-outline" style="padding:0.35rem 0.7rem;" onclick="cloudPull()">Pull (Ambil)</button>
+    <span id="syncStatus" class="hint" style="margin:0;"></span>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-pill">Streak: <strong id="statStreak">0</strong> hari</div>
+    <div class="stat-pill">Sesi: <strong id="statSessions">0</strong></div>
+    <div class="stat-pill">Vocab: <strong id="statVocab">0</strong> kata</div>
+    <div class="stat-pill">Pack Aktif: <strong id="statBank">Starter Pack</strong></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('reading', this)">1. Reading &amp; Vocab</button>
+    <button class="tab-btn" onclick="switchTab('listening', this)">2. Listening</button>
+    <button class="tab-btn" onclick="switchTab('writing', this)">3. Writing</button>
+    <button class="tab-btn" onclick="switchTab('speaking', this)">4. Speaking</button>
+    <button class="tab-btn" onclick="switchTab('grammar', this)">5. Grammar &amp; Simulasi</button>
+  </div>
+
+  <!-- TAB 1: READING & VOCAB -->
+  <section id="tab-reading" class="panel active">
+    <div class="card">
+      <h2>Quick Reading &amp; Active Vocab</h2>
+      <p class="hint">Tempel paragraf pendek (jurnal, berita WHO/WOAH, atau bacaan IELTS). Catat kata asing dan buat 1 kalimat versimu sendiri.</p>
+      <textarea id="readingText" placeholder="Paste paragraf bahasa Inggris di sini..." oninput="updateReadingCount()"></textarea>
+      <div class="row">
+        <span class="hint" style="margin:0;">Jumlah kata: <strong id="readingWordCount">0</strong></span>
+        <button class="btn btn-outline" onclick="loadSampleReading()">Muat Contoh Paragraf</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Vocab Vault (Kamus Mini Pribadi)</h2>
+      <div class="grid-2">
+        <input type="text" id="vWord" placeholder="Kata / Kolokasi (mis: mitigate the risk)" />
+        <input type="text" id="vMeaning" placeholder="Arti singkat" />
+      </div>
+      <div class="row">
+        <input type="text" id="vExample" placeholder="Contoh kalimat versimu sendiri..." style="flex:1;" />
+        <button class="btn btn-primary" onclick="addVocab()">+ Simpan Kata</button>
+      </div>
+      <div id="vocabList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LISTENING DICTATION -->
+  <section id="tab-listening" class="panel">
+    <div class="card">
+      <h2>Listening &amp; Dictation (Text-to-Speech)</h2>
+      <p class="hint">Klik <strong>Putar Audio</strong>, dengarkan kalimatnya, lalu ketik ulang persis seperti yang kamu dengar.</p>
+      <div class="row" style="margin-top:0;">
+        <button class="btn btn-outline" onclick="nextDictation()">Acak Kalimat</button>
+        <select id="ttsRate" style="width:auto;">
+          <option value="0.8">Kecepatan 0.8x</option>
+          <option value="0.95" selected>Kecepatan 0.95x</option>
+          <option value="1.1">Kecepatan 1.1x</option>
+        </select>
+        <button class="btn btn-primary" onclick="playDictation()">Putar Audio</button>
+      </div>
+      <div class="row">
+        <textarea id="dictationInput" placeholder="Ketik apa yang kamu dengar di sini..."></textarea>
+      </div>
+      <div class="row">
+        <button class="btn btn-accent" onclick="checkDictation()">Cek Jawaban</button>
+        <button class="btn btn-outline" onclick="toggleDictationAnswer()">Lihat / Sembunyikan Asli</button>
+      </div>
+      <div id="dictationResult" style="margin-top:0.8rem; font-size:0.93rem;"></div>
+      <div id="dictationOriginal" class="prompt-box hidden"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: WRITING SPRINT -->
+  <section id="tab-writing" class="panel">
+    <div class="card">
+      <h2>Writing Sprint (Task 2 / Essay Beasiswa)</h2>
+      <div class="row" style="margin-top:0; justify-content:space-between;">
+        <button class="btn btn-outline" onclick="nextWritingPrompt()">Acak Topik</button>
+        <div>
+          <span class="timer-box" id="writingTimer">10:00</span>
+          <button class="btn btn-primary" onclick="startWritingTimer()">Mulai</button>
+          <button class="btn btn-outline" onclick="resetWritingTimer()">Reset</button>
+        </div>
+      </div>
+      <div id="writingPrompt" class="prompt-box"></div>
+      <textarea id="writingArea" placeholder="Tulis paragraf atau esai singkatmu di sini..." style="min-height:170px;" oninput="updateWritingCount()"></textarea>
+      <div class="row" style="justify-content:space-between;">
+        <span class="hint" style="margin:0;">Jumlah kata: <strong id="writingWordCount">0</strong></span>
+        <div class="row" style="margin:0;">
+          <button class="btn btn-outline" onclick="document.getElementById('phraseBox').classList.toggle('show')">Bank Frasa</button>
+          <button class="btn btn-accent" onclick="copyWritingForReview()">Copy Review AI</button>
+        </div>
+      </div>
+      <div id="phraseBox" class="phrase-box">
+        <strong>Linking Words:</strong><br/>
+        &bull; <em>Tambah poin:</em> Furthermore, In addition, Moreover<br/>
+        &bull; <em>Kontras:</em> Nevertheless, Conversely, On the other hand<br/>
+        &bull; <em>Sebab-akibat:</em> Consequently, Therefore, As a result<br/>
+        &bull; <em>Penegasan:</em> To a large extent, Primarily, Particularly<br/>
+        &bull; <em>Penutup:</em> In conclusion, Ultimately, Taken together
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SPEAKING RECORDER -->
+  <section id="tab-speaking" class="panel">
+    <div class="card">
+      <h2>Speaking Recorder (Part 2 / Interview)</h2>
+      <p class="hint">Ambil 1 menit persiapan, lalu rekam suaramu selama 2 menit. Putar ulang untuk mengecek <em>filler words</em>.</p>
+      <div class="row" style="margin-top:0; justify-content:space-between;">
+        <button class="btn btn-outline" onclick="nextSpeakingPrompt()">Acak Pertanyaan</button>
+        <span class="timer-box" id="speakingTimer">02:00</span>
+      </div>
+      <div id="speakingPrompt" class="prompt-box"></div>
+      <div class="row">
+        <button class="btn btn-outline" onclick="startSpeakingCountdown(60)">Timer Prep (1m)</button>
+        <button class="btn btn-primary" id="btnRec" onclick="toggleRecording()">Mulai Rekam</button>
+        <span id="recStatus" class="hint" style="margin:0;"></span>
+      </div>
+      <audio id="audioPlayback" controls class="hidden"></audio>
+    </div>
+  </section>
+
+  <!-- TAB 5: GRAMMAR & SIMULASI -->
+  <section id="tab-grammar" class="panel">
+    <div class="card">
+      <div class="row" style="margin-top:0; justify-content:space-between;">
+        <div>
+          <h2 style="margin:0;">Grammar Drill &amp; Simulasi</h2>
+          <p class="hint" style="margin:2px 0 0;">Pilih mode <strong>Latihan Unit</strong> (baca aturan &amp; latihan) atau <strong>Simulasi Evaluasi</strong> (tanpa contekan, ber-timer, keluar skor).</p>
+        </div>
+        <div class="row" style="margin:0;">
+          <button class="btn btn-primary" onclick="setGrammarMode('drill')">Mode Latihan</button>
+          <button class="btn btn-accent" onclick="setGrammarMode('sim')">Mode Simulasi</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODE LATIHAN -->
+    <div id="grammarDrillView" class="card">
+      <div class="row" style="margin-top:0;">
+        <label class="hint" style="margin:0;"><strong>Pilih Unit:</strong></label>
+        <select id="unitSelect" style="flex:1;" onchange="renderUnit()"></select>
+      </div>
+      <div id="unitRule" class="rule-box"></div>
+      <div id="unitExercises"></div>
+      <div class="row">
+        <button class="btn btn-accent" onclick="checkDrillAnswers()">Cek Jawaban Unit</button>
+        <span id="drillScore" style="font-weight:700; color:var(--primary);"></span>
+      </div>
+    </div>
+
+    <!-- MODE SIMULASI -->
+    <div id="grammarSimView" class="card hidden">
+      <div class="row" style="margin-top:0; justify-content:space-between;">
+        <div>
+          <strong id="simTitle">Evaluasi Pack</strong>
+          <div class="hint" style="margin:0;">Target lulus (lanjut ke pack berikutnya): <strong>&ge; 80%</strong></div>
+        </div>
+        <div>
+          <span class="timer-box" id="simTimer">05:00</span>
+          <button class="btn btn-primary" onclick="startSim()">Mulai Simulasi</button>
+        </div>
+      </div>
+      <div id="simQuestions"></div>
+      <div class="row">
+        <button id="btnSubmitSim" class="btn btn-accent hidden" onclick="submitSim()">Submit &amp; Lihat Skor</button>
+        <div id="simSummary" style="margin-top:0.5rem; font-size:0.95rem;"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const DEFAULT_BANK = {
+    name: "Starter Pack (Vet & Public Policy)",
+    dictation: [
+      "Preventing zoonotic diseases requires close collaboration between veterinarians, farmers, and local government agencies.",
+      "Although financial resources are often limited, early vaccination programs can significantly reduce long-term economic losses."
+    ],
+    writing: [
+      "In many developing regions, livestock health directly affects household income. Should governments prioritize subsidies for vaccines or invest in farmer education? Discuss both views and give your opinion."
+    ],
+    speaking: [
+      "Describe a project or task at work that you are particularly proud of. What was your role, what challenges did you face, and what did you learn?"
+    ],
+    readingSample: "Antimicrobial resistance poses a growing threat to both animal welfare and human health. Consequently, strengthening veterinary surveillance has become an essential policy priority.",
+    units: [
+      {
+        id: "U1",
+        title: "Unit 1-4: Present Simple vs Continuous (Preview)",
+        rule: "<strong>Present Simple (I do)</strong>: fakta umum, kebiasaan, situasi permanen.<br/><strong>Present Continuous (I am doing)</strong>: sedang terjadi sekarang/sekitar sekarang, situasi sementara, atau tren yang sedang berubah.",
+        exercises: [
+          { q: "The water ___ (boil). Be careful!", a: ["is boiling"] },
+          { q: "Water ___ (boil) at 100 degrees Celsius.", a: ["boils"] },
+          { q: "I ___ (not/believing) it. Rewrite the verb correctly:", a: ["don't believe", "do not believe"] }
+        ]
+      }
+    ],
+    simulation: {
+      title: "Mini Check: Present Simple vs Continuous",
+      timeLimitMinutes: 3,
+      questions: [
+        { q: "Listen to those people. What language ___ (they/speak)?", a: ["are they speaking"], unit: "Unit 1-4" },
+        { q: "Excuse me, ___ (you/speak) English?", a: ["do you speak"], unit: "Unit 1-4" }
+      ]
+    }
+  };
+
+  const STORAGE_KEY = "ielts_studio_v1_state";
+  const SYNC_URL_KEY = "ielts_studio_sync_url";
+  let state = loadState();
+  let curDictIdx = 0, curWriteIdx = 0, curSpeakIdx = 0;
+  let wInterval = null, wSeconds = 600, sInterval = null, simInterval = null, simSeconds = 300;
+  let mediaRecorder = null, audioChunks = [];
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!parsed.bank) parsed.bank = DEFAULT_BANK;
+        return parsed;
+      }
+    } catch (e) {}
+    return { vocab: [], sessions: 0, streak: 0, lastDate: null, updatedAt: Date.now(), bank: DEFAULT_BANK };
+  }
+
+  function saveState() {
+    state.updatedAt = Date.now();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    renderStats();
+  }
+
+  function logSession() {
+    const today = new Date().toISOString().slice(0, 10);
+    if (state.lastDate !== today) {
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      state.streak = (state.lastDate === yesterday) ? state.streak + 1 : 1;
+      state.lastDate = today;
+    }
+    state.sessions += 1;
+    saveState();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + id).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  function renderStats() {
+    document.getElementById("statStreak").textContent = state.streak;
+    document.getElementById("statSessions").textContent = state.sessions;
+    document.getElementById("statVocab").textContent = state.vocab.length;
+    document.getElementById("statBank").textContent = state.bank.name || "Custom Bank";
+  }
+
+  // === CLOUD SYNC (GOOGLE APPS SCRIPT) ===
+  function toggleSyncBar() {
+    document.getElementById("syncBar").classList.toggle("hidden");
+    document.getElementById("syncUrlInput").value = localStorage.getItem(SYNC_URL_KEY) || "";
+  }
+  function saveSyncUrl() {
+    localStorage.setItem(SYNC_URL_KEY, document.getElementById("syncUrlInput").value.trim());
+    showToast("Sync URL disimpan.");
+  }
+  async function cloudPush() {
+    const url = localStorage.getItem(SYNC_URL_KEY) || document.getElementById("syncUrlInput").value.trim();
+    if (!url) return showToast("Isi Sync URL Google Apps Script dulu!");
+    localStorage.setItem(SYNC_URL_KEY, url);
+    const st = document.getElementById("syncStatus");
+    st.textContent = "Mengirim...";
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(state)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      st.textContent = "Tersimpan di Cloud!";
+      showToast("Push ke Google Sheets berhasil!");
+    } catch (e) {
+      st.textContent = "Gagal: " + e.message;
+      showToast("Gagal Push. Cek URL & akses Web App.");
+    }
+  }
+  async function cloudPull() {
+    const url = localStorage.getItem(SYNC_URL_KEY) || document.getElementById("syncUrlInput").value.trim();
+    if (!url) return showToast("Isi Sync URL Google Apps Script dulu!");
+    localStorage.setItem(SYNC_URL_KEY, url);
+    const st = document.getElementById("syncStatus");
+    st.textContent = "Mengambil...";
+    try {
+      const res = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now());
+      const text = await res.text();
+      const data = JSON.parse(text);
+      if (data && data.vocab) {
+        state = data;
+        saveState();
+        refreshAllViews();
+        st.textContent = "Sinkron dari Cloud!";
+        showToast("Pull dari Google Sheets berhasil!");
+      } else {
+        st.textContent = "Data cloud masih kosong.";
+      }
+    } catch (e) {
+      st.textContent = "Gagal: " + e.message;
+      showToast("Gagal Pull. Pastikan cell A1 berisi JSON valid.");
+    }
+  }
+
+  // === TAB 1: READING & VOCAB ===
+  function updateReadingCount() {
+    const txt = document.getElementById("readingText").value.trim();
+    document.getElementById("readingWordCount").textContent = txt ? txt.split(/\s+/).length : 0;
+  }
+  function loadSampleReading() {
+    document.getElementById("readingText").value = state.bank.readingSample || DEFAULT_BANK.readingSample;
+    updateReadingCount();
+  }
+  function addVocab() {
+    const word = document.getElementById("vWord").value.trim();
+    const meaning = document.getElementById("vMeaning").value.trim();
+    const example = document.getElementById("vExample").value.trim();
+    if (!word) return showToast("Isi kata dulu ya!");
+    state.vocab.unshift({ id: Date.now(), word, meaning, example });
+    document.getElementById("vWord").value = "";
+    document.getElementById("vMeaning").value = "";
+    document.getElementById("vExample").value = "";
+    logSession();
+    renderVocab();
+    showToast("Kata tersimpan!");
+  }
+  function deleteVocab(id) {
+    state.vocab = state.vocab.filter(v => v.id !== id);
+    saveState();
+    renderVocab();
+  }
+  function renderVocab() {
+    const box = document.getElementById("vocabList");
+    if (!state.vocab.length) {
+      box.innerHTML = `<p class="hint" style="margin-top:0.7rem;">Belum ada kosakata tersimpan.</p>`;
+      return;
+    }
+    box.innerHTML = state.vocab.map(v => `
+      <div class="vocab-item">
+        <div>
+          <strong>${escapeHtml(v.word)}</strong> &mdash; ${escapeHtml(v.meaning || "-")}
+          ${v.example ? `<div style="font-size:0.83rem; color:#4a544e; margin-top:2px;">"${escapeHtml(v.example)}"</div>` : ""}
+        </div>
+        <button class="btn btn-outline" style="padding:0.2rem 0.5rem; font-size:0.75rem;" onclick="deleteVocab(${v.id})">Hapus</button>
+      </div>
+    `).join("");
+  }
+
+  // === TAB 2: LISTENING DICTATION ===
+  function nextDictation() {
+    const list = state.bank.dictation || DEFAULT_BANK.dictation;
+    curDictIdx = (curDictIdx + 1) % list.length;
+    document.getElementById("dictationInput").value = "";
+    document.getElementById("dictationResult").innerHTML = "";
+    document.getElementById("dictationOriginal").classList.add("hidden");
+    showToast("Kalimat baru siap diputar!");
+  }
+  function playDictation() {
+    if (!("speechSynthesis" in window)) return showToast("Browser tidak mendukung Text-to-Speech.");
+    window.speechSynthesis.cancel();
+    const list = state.bank.dictation || DEFAULT_BANK.dictation;
+    const utter = new SpeechSynthesisUtterance(list[curDictIdx % list.length]);
+    utter.lang = "en-GB";
+    utter.rate = parseFloat(document.getElementById("ttsRate").value);
+    window.speechSynthesis.speak(utter);
+  }
+  function cleanWords(str) {
+    return str.toLowerCase().replace(/[^a-z0-9'\s]/g, "").trim().split(/\s+/).filter(Boolean);
+  }
+  function checkDictation() {
+    const list = state.bank.dictation || DEFAULT_BANK.dictation;
+    const target = cleanWords(list[curDictIdx % list.length]);
+    const user = cleanWords(document.getElementById("dictationInput").value);
+    if (!user.length) return showToast("Ketik dulu hasil dengarannya!");
+    let html = "", match = 0;
+    const userSet = new Set(user);
+    target.forEach(w => {
+      if (userSet.has(w)) { html += `<span class="diff-ok">${w}</span> `; match++; }
+      else { html += `<span class="diff-miss">${w}</span> `; }
+    });
+    const acc = Math.round((match / target.length) * 100);
+    document.getElementById("dictationResult").innerHTML =
+      `<div>Akurasi kata: <strong>${acc}%</strong> (${match}/${target.length})</div><div style="margin-top:6px;">${html}</div>`;
+    logSession();
+  }
+  function toggleDictationAnswer() {
+    const el = document.getElementById("dictationOriginal");
+    const list = state.bank.dictation || DEFAULT_BANK.dictation;
+    el.textContent = list[curDictIdx % list.length];
+    el.classList.toggle("hidden");
+  }
+
+  // === TAB 3: WRITING SPRINT ===
+  function renderWritingPrompt() {
+    const list = state.bank.writing || DEFAULT_BANK.writing;
+    document.getElementById("writingPrompt").textContent = list[curWriteIdx % list.length];
+  }
+  function nextWritingPrompt() {
+    const list = state.bank.writing || DEFAULT_BANK.writing;
+    curWriteIdx = (curWriteIdx + 1) % list.length;
+    renderWritingPrompt();
+  }
+  function updateWritingCount() {
+    const txt = document.getElementById("writingArea").value.trim();
+    document.getElementById("writingWordCount").textContent = txt ? txt.split(/\s+/).length : 0;
+  }
+  function formatTime(sec) {
+    return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+  }
+  function startWritingTimer() {
+    if (wInterval) return;
+    wInterval = setInterval(() => {
+      if (wSeconds <= 0) { clearInterval(wInterval); wInterval = null; showToast("Waktu Writing selesai!"); logSession(); return; }
+      wSeconds--;
+      document.getElementById("writingTimer").textContent = formatTime(wSeconds);
+    }, 1000);
+  }
+  function resetWritingTimer() {
+    clearInterval(wInterval); wInterval = null; wSeconds = 600;
+    document.getElementById("writingTimer").textContent = formatTime(wSeconds);
+  }
+  function copyWritingForReview() {
+    const prompt = document.getElementById("writingPrompt").textContent;
+    const essay = document.getElementById("writingArea").value.trim();
+    if (!essay) return showToast("Tulisannya masih kosong!");
+    navigator.clipboard.writeText(`Tolong review dan beri estimasi skor IELTS Writing.\n\nPrompt:\n${prompt}\n\nJawaban saya:\n${essay}`)
+      .then(() => { logSession(); showToast("Berhasil di-copy untuk review AI!"); });
+  }
+
+  // === TAB 4: SPEAKING RECORDER ===
+  function renderSpeakingPrompt() {
+    const list = state.bank.speaking || DEFAULT_BANK.speaking;
+    document.getElementById("speakingPrompt").textContent = list[curSpeakIdx % list.length];
+  }
+  function nextSpeakingPrompt() {
+    const list = state.bank.speaking || DEFAULT_BANK.speaking;
+    curSpeakIdx = (curSpeakIdx + 1) % list.length;
+    renderSpeakingPrompt();
+  }
+  function startSpeakingCountdown(sec) {
+    clearInterval(sInterval);
+    let left = sec;
+    document.getElementById("speakingTimer").textContent = formatTime(left);
+    sInterval = setInterval(() => {
+      left--;
+      document.getElementById("speakingTimer").textContent = formatTime(Math.max(0, left));
+      if (left <= 0) { clearInterval(sInterval); showToast("Timer selesai!"); }
+    }, 1000);
+  }
+  async function toggleRecording() {
+    const btn = document.getElementById("btnRec");
+    const status = document.getElementById("recStatus");
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      mediaRecorder.stop(); clearInterval(sInterval); btn.textContent = "Mulai Rekam"; status.textContent = "Rekaman selesai."; return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+      mediaRecorder.onstop = () => {
+        const audio = document.getElementById("audioPlayback");
+        audio.src = URL.createObjectURL(new Blob(audioChunks, { type: "audio/webm" }));
+        audio.classList.remove("hidden");
+        stream.getTracks().forEach(t => t.stop());
+        logSession();
+      };
+      mediaRecorder.start();
+      startSpeakingCountdown(120);
+      btn.textContent = "Stop Rekam";
+      status.textContent = "Merekam suara...";
+    } catch (err) {
+      status.textContent = "Izin mikrofon ditolak (pakai HTTPS / GitHub Pages agar lancar di iOS).";
+    }
+  }
+
+  // === TAB 5: GRAMMAR & SIMULASI ===
+  function normAns(s) {
+    return String(s || "").toLowerCase().trim().replace(/’/g, "'").replace(/\s+/g, " ");
+  }
+  function setGrammarMode(mode) {
+    document.getElementById("grammarDrillView").classList.toggle("hidden", mode !== "drill");
+    document.getElementById("grammarSimView").classList.toggle("hidden", mode !== "sim");
+  }
+  function renderGrammarSelector() {
+    const units = state.bank.units || [];
+    const sel = document.getElementById("unitSelect");
+    if (!units.length) {
+      sel.innerHTML = `<option value="">(Pack ini belum punya unit grammar)</option>`;
+      document.getElementById("unitRule").innerHTML = "Silakan import JSON Pack yang berisi array <code>units</code> (misal <code>01-pondasi-waktu.json</code>).";
+      document.getElementById("unitExercises").innerHTML = "";
+      return;
+    }
+    sel.innerHTML = units.map((u, i) => `<option value="${i}">${escapeHtml(u.title)}</option>`).join("");
+    renderUnit();
+    renderSimHeader();
+  }
+  function renderUnit() {
+    const units = state.bank.units || [];
+    const idx = parseInt(document.getElementById("unitSelect").value || "0", 10);
+    const u = units[idx];
+    if (!u) return;
+    document.getElementById("drillScore").textContent = "";
+    document.getElementById("unitRule").innerHTML = u.rule;
+    document.getElementById("unitExercises").innerHTML = (u.exercises || []).map((ex, i) => `
+      <div class="quiz-item" id="drill-q-${i}">
+        <div><strong>${i + 1}.</strong> ${escapeHtml(ex.q)}</div>
+        <div class="row"><input type="text" id="drill-in-${i}" placeholder="Ketik jawabanmu..." /></div>
+        <div class="q-feedback" id="drill-fb-${i}"></div>
+      </div>
+    `).join("");
+  }
+  function checkDrillAnswers() {
+    const units = state.bank.units || [];
+    const idx = parseInt(document.getElementById("unitSelect").value || "0", 10);
+    const u = units[idx];
+    if (!u) return;
+    let ok = 0;
+    (u.exercises || []).forEach((ex, i) => {
+      const user = normAns(document.getElementById("drill-in-" + i).value);
+      const valids = (ex.a || []).map(normAns);
+      const card = document.getElementById("drill-q-" + i);
+      const fb = document.getElementById("drill-fb-" + i);
+      if (valids.includes(user)) {
+        ok++; card.className = "quiz-item ok"; fb.textContent = "Benar!";
+      } else {
+        card.className = "quiz-item err"; fb.textContent = `Kurang tepat. Kunci: ${ex.a[0]}`;
+      }
+    });
+    const pct = Math.round((ok / u.exercises.length) * 100);
+    document.getElementById("drillScore").textContent = `Skor: ${pct}% (${ok}/${u.exercises.length})`;
+    logSession();
+  }
+  function renderSimHeader() {
+    const sim = state.bank.simulation;
+    if (!sim) {
+      document.getElementById("simTitle").textContent = "Belum ada data simulasi di pack ini.";
+      document.getElementById("simTimer").textContent = "00:00";
+      document.getElementById("simQuestions").innerHTML = "";
+      document.getElementById("btnSubmitSim").classList.add("hidden");
+      return;
+    }
+    document.getElementById("simTitle").textContent = sim.title || "Evaluasi Pack";
+    simSeconds = (sim.timeLimitMinutes || 5) * 60;
+    document.getElementById("simTimer").textContent = formatTime(simSeconds);
+    document.getElementById("simQuestions").innerHTML = `<p class="hint">Klik <strong>Mulai Simulasi</strong> untuk memunculkan soal dan memulai timer.</p>`;
+    document.getElementById("simSummary").innerHTML = "";
+    document.getElementById("btnSubmitSim").classList.add("hidden");
+  }
+  function startSim() {
+    const sim = state.bank.simulation;
+    if (!sim || !(sim.questions || []).length) return showToast("Pack ini tidak punya soal simulasi.");
+    clearInterval(simInterval);
+    simSeconds = (sim.timeLimitMinutes || 5) * 60;
+    document.getElementById("simTimer").textContent = formatTime(simSeconds);
+    document.getElementById("simSummary").innerHTML = "";
+    document.getElementById("simQuestions").innerHTML = sim.questions.map((q, i) => `
+      <div class="quiz-item" id="sim-q-${i}">
+        <div><strong>${i + 1}.</strong> ${escapeHtml(q.q)}</div>
+        <div class="row"><input type="text" id="sim-in-${i}" placeholder="Jawaban..." /></div>
+        <div class="q-feedback" id="sim-fb-${i}"></div>
+      </div>
+    `).join("");
+    document.getElementById("btnSubmitSim").classList.remove("hidden");
+    simInterval = setInterval(() => {
+      simSeconds--;
+      document.getElementById("simTimer").textContent = formatTime(Math.max(0, simSeconds));
+      if (simSeconds <= 0) { clearInterval(simInterval); submitSim(); showToast("Waktu simulasi habis!"); }
+    }, 1000);
+  }
+  function submitSim() {
+    const sim = state.bank.simulation;
+    if (!sim) return;
+    clearInterval(simInterval);
+    let ok = 0;
+    const weakUnits = new Set();
+    sim.questions.forEach((q, i) => {
+      const user = normAns(document.getElementById("sim-in-" + i).value);
+      const valids = (q.a || []).map(normAns);
+      const card = document.getElementById("sim-q-" + i);
+      const fb = document.getElementById("sim-fb-" + i);
+      if (valids.includes(user)) {
+        ok++; card.className = "quiz-item ok"; fb.textContent = "Benar";
+      } else {
+        card.className = "quiz-item err";
+        fb.innerHTML = `Salah. Kunci: <strong>${escapeHtml(q.a[0])}</strong> <span class="badge">Ulangi ${escapeHtml(q.unit || "materi terkait")}</span>`;
+        if (q.unit) weakUnits.add(q.unit);
+      }
+    });
+    const pct = Math.round((ok / sim.questions.length) * 100);
+    const status = pct >= 80
+      ? `<span style="color:var(--ok);">LULUS (${pct}%) &mdash; Siap lanjut ke pack berikutnya!</span>`
+      : `<span style="color:var(--err);">BELUM LULUS (${pct}%) &mdash; Ulangi: ${[...weakUnits].join(", ")}</span>`;
+    document.getElementById("simSummary").innerHTML = `Skor akhir: <strong>${ok}/${sim.questions.length}</strong> &bull; ${status}`;
+    logSession();
+  }
+
+  // === BACKUP & IMPORT ===
+  function exportData() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `ielts-studio-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    showToast("Backup JSON berhasil diunduh!");
+  }
+  function importData(event, type) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (type === "backup") {
+          state = parsed;
+          showToast("Backup progress berhasil dipulihkan!");
+        } else {
+          state.bank = parsed;
+          curDictIdx = curWriteIdx = curSpeakIdx = 0;
+          showToast(`Pack "${parsed.name || "Custom"}" dimuat!`);
+        }
+        saveState();
+        refreshAllViews();
+      } catch (err) {
+        showToast("Format JSON tidak valid!");
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file);
+  }
+  function refreshAllViews() {
+    renderStats();
+    renderVocab();
+    renderWritingPrompt();
+    renderSpeakingPrompt();
+    renderGrammarSelector();
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+
+  refreshAllViews();
+</script>
+</body>
+</html>
